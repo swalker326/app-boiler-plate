@@ -1,0 +1,26 @@
+{
+	"name": "@nexiis/auth",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev --inspector-port 9322",
+		"start": "wrangler dev --inspector-port 9322",
+		"test": "vitest",
+		"cf-typegen": "wrangler types"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-pool-workers": "^0.8.19",
+		"@cloudflare/workers-types": "^4.20250427.0",
+		"@repo/db": "workspace:*",
+		"@repo/subjects": "workspace:*",
+		"typescript": "^5.8.3",
+		"vitest": "~3.0.7",
+		"wrangler": "^4.29.0"
+	},
+	"dependencies": {
+		"@openauthjs/openauth": "^0.4.3",
+		"nanoid": "^5.1.5",
+		"zod": "^4.0.14"
+	}
+}
