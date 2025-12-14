@@ -1,23 +1,23 @@
-# Rspack project
+# Rslib project
 
 ## Setup
 
 Install the dependencies:
 
 ```bash
-npm install
+pnpm install
 ```
 
 ## Get started
 
-Start the dev server:
+Build the library:
 
 ```bash
-npm run dev
+pnpm run build
 ```
 
-Build the app for production:
+Build the library in watch mode:
 
 ```bash
-npm run build
+pnpm run dev
 ```

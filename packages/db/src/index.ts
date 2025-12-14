@@ -1,10 +1,26 @@
-import type { D1Database } from "@cloudflare/workers-types";
-import { drizzle } from "drizzle-orm/d1";
+import { drizzle } from "drizzle-orm/libsql";
 
 import * as schema from "./schema";
 
-export const createDb = (db: D1Database) => {
-	return drizzle(db, { schema });
+// D1 Adapter
+// export const createDb = (db: D1Database) => {
+// 	return drizzle(db, { schema });
+// };
+
+export const createDb = ({
+	url,
+	authToken,
+}: {
+	url: string;
+	authToken: string;
+}) => {
+	return drizzle({
+		schema,
+		connection: {
+			url,
+			authToken,
+		},
+	});
 };
 
 export type DB = ReturnType<typeof createDb>;

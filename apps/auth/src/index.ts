@@ -7,7 +7,7 @@ import { GithubUserSchema } from "./schemas/github";
 
 export default {
 	async fetch(request: Request, env: Env, ctx: ExecutionContext) {
-		const db = createDb(env.APP_DB);
+		const db = createDb({ url: env.DB_URL, authToken: env.DB_AUTH_TOKEN });
 		if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) {
 			console.error("Missing required environment variables");
 			return new Response(
@@ -18,14 +18,14 @@ export default {
 			);
 		}
 
-		if (!env.nexiisAuthKV) {
+		if (!env.RepoAuthKV) {
 			return new Response("KV namespace not configured", { status: 500 });
 		}
 
 		return issuer({
 			storage: CloudflareStorage({
-				//@ts-expect-error TODO: why is this not working?
-				namespace: env.nexiisAuthKV,
+				//@ts-expect-error - why you no work?
+				namespace: env.RepoAuthKV,
 			}),
 			allow: async (input) => {
 				// Allow localhost redirects for development and CLI tools
@@ -34,14 +34,16 @@ export default {
 				}
 
 				// Allow production app redirects
-				const allowedPatterns = [
-					/^https:\/\/app\.nexiis\.dev\?callback=auth&redirect=\/org$/,
-					/^https:\/\/nexiis-[a-zA-Z0-9-]+-swalker326s-projects\.vercel\.app\/\?callback=auth&redirect=\/org$/,
-				];
+				// const allowedPatterns = [
+				// 	/^https:\/\/app\.nexiis\.dev\?callback=auth&redirect=\/org$/,
+				// 	/^https:\/\/nexiis-[a-zA-Z0-9-]+-swalker326s-projects\.vercel\.app\/\?callback=auth&redirect=\/org$/,
+				// ];
 
-				return allowedPatterns.some((pattern) =>
-					pattern.test(input.redirectURI),
-				);
+				// return allowedPatterns.some((pattern) =>
+				// 	pattern.test(input.redirectURI),
+				// );
+				console.warn("Blocking redirect to:", input.redirectURI);
+				return false;
 			},
 			subjects,
 			providers: {
@@ -63,44 +65,16 @@ export default {
 				console.log("Auth success handler - context:", ctx);
 				console.log("Auth success handler - value:", value);
 				switch (value.provider) {
-					// case "github": {
-					// 	let user = await db.query.users.findFirst({
-					// 		where: (users, { eq }) => eq(users.email, value.email),
-					// 		columns: {
-					// 			id: true,
-					// 			email: true,
-					// 			createdAt: true,
-					// 		},
-					// 	});
-					// 	if (!user) {
-					// 		[user] = await db
-					// 			.insert(schema.users)
-					// 			.values({
-					// 				avatar: "",
-					// 				email: value.email,
-					// 			})
-					// 			.returning({
-					// 				id: schema.users.id,
-					// 				email: schema.users.email,
-					// 				createdAt: schema.users.createdAt,
-					// 			});
-					// 		await createDefaultOrganization(user.id, db);
-					// 	}
-					// 	return ctx.subject("user", {
-					// 		id: user.id,
-					// 	});
-					// }
 					case "github": {
 						const { access } = value.tokenset;
 						const responseJSON = await fetch("https://api.github.com/user", {
 							headers: {
-								"User-Agent": "Nuntiia",
+								"User-Agent": "Repo Auth",
 								Authorization: `Bearer ${access}`,
 							},
 						}).then((res) => res.json());
 						const githubUser = GithubUserSchema.parse(responseJSON);
 						const githubUserOrLogin = githubUser.email ?? githubUser.login;
-
 						const user = await db.query.users.findFirst({
 							where: (users, { eq }) => eq(users.email, githubUserOrLogin),
 							with: {
@@ -131,6 +105,7 @@ export default {
 						}
 						return ctx.subject("user", {
 							id: user ? user.id : "",
+							email: user ? user.email : undefined,
 						});
 					}
 					default: {

@@ -1,19 +1,22 @@
 {
-	"name": "@nexiis/auth",
+	"name": "@repo/auth",
 	"version": "0.0.0",
 	"private": true,
 	"scripts": {
+		"cf-typegen": "wrangler types",
+		"check": "biome check --write",
+		"check-types": "tsc --noEmit",
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev --inspector-port 9322",
 		"start": "wrangler dev --inspector-port 9322",
-		"test": "vitest",
-		"cf-typegen": "wrangler types"
+		"test": "vitest"
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-pool-workers": "^0.8.19",
 		"@cloudflare/workers-types": "^4.20250427.0",
 		"@repo/db": "workspace:*",
 		"@repo/subjects": "workspace:*",
+		"@types/node": "^24.10.1",
 		"typescript": "^5.8.3",
 		"vitest": "~3.0.7",
 		"wrangler": "^4.29.0"

@@ -1,8 +1,9 @@
-import { createSubjects } from "@openauthjs/openauth/subject";
-import { object, string } from "valibot";
+import { createSubjects } from '@openauthjs/openauth/subject';
+import { z } from 'zod';
 
 export const subjects = createSubjects({
-	user: object({
-		id: string(),
-	}),
+  user: z.object({
+    id: z.string(),
+    email: z.string().optional(),
+  }),
 });
