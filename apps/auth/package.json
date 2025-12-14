@@ -19,7 +19,7 @@
 		"@types/node": "^24.10.1",
 		"typescript": "^5.8.3",
 		"vitest": "~3.0.7",
-		"wrangler": "^4.29.0"
+		"wrangler": "^4.54.0"
 	},
 	"dependencies": {
 		"@openauthjs/openauth": "^0.4.3",

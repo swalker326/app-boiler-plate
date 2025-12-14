@@ -6,6 +6,7 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { getCurrentUserFn } from "@/lib/auth";
 import Header from "../components/Header";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
@@ -25,7 +26,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 				content: "width=device-width, initial-scale=1",
 			},
 			{
-				title: "TanStack Start Starter",
+				title: "Boiler Plate App",
 			},
 		],
 		links: [
@@ -35,18 +36,22 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			},
 		],
 	}),
-
 	shellComponent: RootDocument,
+	loader: async () => {
+		const user = await getCurrentUserFn();
+		return user;
+	},
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+	const user = Route.useLoaderData();
 	return (
 		<html lang="en">
 			<head>
 				<HeadContent />
 			</head>
 			<body>
-				<Header />
+				<Header user={user} />
 				{children}
 				<TanStackDevtools
 					config={{

@@ -24,4 +24,5 @@ export const createDb = ({
 };
 
 export type DB = ReturnType<typeof createDb>;
-export { schema };
+export * from "drizzle-orm";
+export * from "./schema";

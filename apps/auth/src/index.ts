@@ -1,7 +1,7 @@
 import { issuer } from "@openauthjs/openauth";
 import { GithubProvider } from "@openauthjs/openauth/provider/github";
 import { CloudflareStorage } from "@openauthjs/openauth/storage/cloudflare";
-import { createDb, schema } from "@repo/db";
+import { createDb, providers, users } from "@repo/db";
 import { subjects } from "@repo/subjects";
 import { GithubUserSchema } from "./schemas/github";
 
@@ -84,16 +84,16 @@ export default {
 
 						if (!user) {
 							const [newUser] = await db
-								.insert(schema.users)
+								.insert(users)
 								.values({
 									email: githubUserOrLogin,
 								})
 								.returning({
-									id: schema.users.id,
-									email: schema.users.email,
-									createdAt: schema.users.createdAt,
+									id: users.id,
+									email: users.email,
+									createdAt: users.createdAt,
 								});
-							await db.insert(schema.providers).values({
+							await db.insert(providers).values({
 								userId: newUser.id,
 								providerId: githubUser.id.toString(),
 								providerRawData: JSON.stringify(githubUser),

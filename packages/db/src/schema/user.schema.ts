@@ -6,7 +6,8 @@ import {
 	uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { prefixedId } from "../prefix";
-import { providers } from "./provider";
+import { providers } from "./provider.schema";
+import { tasks } from "./tasks.schema";
 
 /**
  * Represents an authenticated user in Gratitude List.
@@ -30,4 +31,5 @@ export const users = sqliteTable(
 
 export const usersRelations = relations(users, ({ many }) => ({
 	providers: many(providers),
+	tasks: many(tasks),
 }));

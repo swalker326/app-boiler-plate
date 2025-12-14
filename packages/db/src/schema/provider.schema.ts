@@ -1,7 +1,7 @@
 import { relations, sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { prefixedId } from "../prefix";
-import { users } from "./user";
+import { users } from "./user.schema";
 
 /**
  * Represents an authenticated user in Gratitude List.
